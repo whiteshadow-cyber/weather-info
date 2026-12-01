@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search any city and see the current weather and a five-day forecast.">
+
+    <title>Weather Desk - Five-Day Forecast</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body id="weather-page" class="min-h-screen bg-slate-100 font-['Manrope',system-ui,sans-serif] text-slate-800">
+
+    <!-- 1. HEADER -->
+
+    <header id="page-header" class="border-b border-slate-200 bg-white">
+
+        <div class="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
+
+            <div id="brand" class="mb-5 flex items-center gap-3">
+
+                <span class="grid h-9 w-9 place-items-center rounded-lg bg-cyan-700 text-white">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                    </svg>
+                </span>
+
+                <span class="text-lg font-extrabold tracking-tight text-slate-900">Weather Desk</span>
+
+            </div>
+
+            <h1 class="max-w-2xl text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+                Check the next five days in any city
+            </h1>
+
+            <p class="mt-3 max-w-2xl text-slate-600">
+                Search for a place, filter the forecast by rain, and keep your favourite
+                cities saved in this browser.
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <main id="main-content"
+        class="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-6 min-[1100px]:grid-cols-[340px_1fr] min-[1100px]:items-start">
+
+        <!-- LEFT COLUMN: SEARCH AND SAVED CITIES -->
+
+        <div id="sidebar" class="space-y-6">
+
+            <!-- 2. SEARCH SECTION -->
+
+            <section id="search-section" aria-labelledby="search-heading"
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+                <h2 id="search-heading" class="text-lg font-bold text-slate-900">
+                    Find a city
+                </h2>
+
+                <form id="search-form" class="mt-3">
+
+                    <label for="city-input" class="mb-2 block text-sm font-semibold text-slate-700">
+                        City name
+                    </label>
+
+                    <div class="flex gap-2">
+
+                        <input type="text" id="city-input" name="city" placeholder="e.g. Chittagong" required
+                            autocomplete="off"
+                            class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100">
+
+                        <button type="submit" id="search-button"
+                            class="flex items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2.5 font-semibold text-white transition-colors duration-200 hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cyan-500">
+
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+
+                            Search
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="status-message" role="status"
+                    class="mt-4 rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                    Type a city name and press Search.
+                </p>
+
+                <ul id="search-results" class="mt-3 space-y-2"></ul>
+
+            </section>
+
+
+            <!-- 3. SAVED CITIES SECTION -->
+
+            <aside id="saved-section" aria-labelledby="saved-heading"
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+                <h2 id="saved-heading" class="text-lg font-bold text-slate-900">
+                    Saved cities
+                </h2>
+
+                <ul id="saved-list" class="mt-3 flex flex-wrap gap-2"></ul>
+
+                <p id="saved-empty" class="mt-3 text-sm text-slate-600">
+                    No saved cities yet. Pick a city, then press Save city.
+                </p>
+
+            </aside>
+
+        </div>
+
+
+        <!-- RIGHT COLUMN: CURRENT WEATHER AND FORECAST -->
+
+        <div id="content" class="space-y-6">
+
+            <!-- 4. CURRENT WEATHER SECTION -->
+
+            <section id="current-section" aria-labelledby="current-heading"
+                class="rounded-2xl bg-linear-to-br from-slate-900 to-cyan-800 p-6 text-white shadow-lg shadow-slate-900/20 md:p-8">
+
+                <h2 id="current-heading" class="sr-only">Current weather</h2>
+
+                <p id="current-empty" class="py-10 text-center text-cyan-100">
+                    Search for a city to see today's weather.
+                </p>
+
+                <div id="current-content" class="hidden">
+
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+
+                        <div>
+
+                            <h3 id="current-city" class="text-2xl font-extrabold md:text-3xl">City</h3>
+
+                            <p id="current-region" class="mt-1 text-sm text-cyan-100">Region, Country</p>
+
+                        </div>
+
+                        <button type="button" id="save-button" aria-pressed="false"
+                            class="rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/20 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white">
+                            Save city
+                        </button>
+
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-5">
+
+                        <div id="current-icon" class="h-16 w-16 shrink-0 text-cyan-100" aria-hidden="true"></div>
+
+                        <div>
+
+                            <p id="current-temp" class="text-6xl font-extrabold leading-none md:text-7xl">--</p>
+
+                            <p id="current-condition" class="mt-2 text-lg text-cyan-50">--</p>
+
+                        </div>
+
+                    </div>
+
+                    <dl id="current-details" class="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-5 text-sm">
+
+                        <div>
+                            <dt class="text-cyan-100">Feels like</dt>
+                            <dd id="current-feels" class="mt-1 text-lg font-bold">--</dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-cyan-100">Humidity</dt>
+                            <dd id="current-humidity" class="mt-1 text-lg font-bold">--</dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-cyan-100">Wind</dt>
+                            <dd id="current-wind" class="mt-1 text-lg font-bold">--</dd>
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </section>
+
+
+            <!-- 5. FORECAST SECTION -->
+
+            <section id="forecast-section" aria-labelledby="forecast-heading"
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+                    <h2 id="forecast-heading" class="text-lg font-bold text-slate-900">
+                        Five-day forecast
+                    </h2>
+
+                    <div id="filter-bar" class="flex gap-2" role="group" aria-label="Filter forecast days">
+
+                        <button type="button" data-filter="all" aria-pressed="true"
+                            class="filter-button rounded-lg bg-cyan-700 px-3.5 py-1.5 text-sm font-semibold text-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cyan-500">
+                            All days
+                        </button>
+
+                        <button type="button" data-filter="rain" aria-pressed="false"
+                            class="filter-button rounded-lg bg-slate-100 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cyan-500">
+                            Rain likely
+                        </button>
+
+                        <button type="button" data-filter="dry" aria-pressed="false"
+                            class="filter-button rounded-lg bg-slate-100 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cyan-500">
+                            Dry
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <ol id="forecast-list" class="mt-4 divide-y divide-slate-200"></ol>
+
+                <p id="forecast-empty"
+                    class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-600">
+                    The forecast will appear here after you pick a city.
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- 6. FOOTER -->
+
+    <footer id="page-footer" class="border-t border-slate-200 bg-white">
+
+        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-600 md:px-6">
+
+            <p>
+                Weather data by
+                <a href="https://open-meteo.com/" target="_blank" rel="noopener"
+                    class="font-semibold text-cyan-800 underline hover:text-cyan-900">Open-Meteo.com</a>.
+                Location data from
+                <a href="https://www.geonames.org/" target="_blank" rel="noopener"
+                    class="font-semibold text-cyan-800 underline hover:text-cyan-900">GeoNames</a>.
+            </p>
+
+            <p class="mt-1">
+                Student project for CSE-2340 Software Development 1 (MP3-MP4).
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <script>
+
+        // 1. SELECT HTML ELEMENTS
+
+        const searchForm = document.querySelector("#search-form");
+        const cityInput = document.querySelector("#city-input");
+        const searchButton = document.querySelector("#search-button");
+        const statusMessage = document.querySelector("#status-message");
+        const searchResults = document.querySelector("#search-results");
+
+        const savedList = document.querySelector("#saved-list");
+        const savedEmpty = document.querySelector("#saved-empty");
+
+        const currentEmpty = document.querySelector("#current-empty");
+        const currentContent = document.querySelector("#current-content");
+        const currentCity = document.querySelector("#current-city");
+        const currentRegion = document.querySelector("#current-region");
+        const currentIcon = document.querySelector("#current-icon");
+        const currentTemp = document.querySelector("#current-temp");
+        const currentCondition = document.querySelector("#current-condition");
+        const currentFeels = document.querySelector("#current-feels");
+        const currentHumidity = document.querySelector("#current-humidity");
+        const currentWind = document.querySelector("#current-wind");
+        const saveButton = document.querySelector("#save-button");
+
+        const filterBar = document.querySelector("#filter-bar");
+        const filterButtons = document.querySelectorAll(".filter-button");
+        const forecastList = document.querySelector("#forecast-list");
+        const forecastEmpty = document.querySelector("#forecast-empty");
+
+
+        // 2. CONSTANTS AND STATE
+
+        const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+        const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+        const STORAGE_KEY = "weather-desk-saved-cities";
+        const RAIN_CHANCE_LIMIT = 40;
+        const MAX_SEARCH_RESULTS = 5;
+
+        const statusStyles = {
+            info: "bg-sky-50 text-sky-900",
+            success: "bg-emerald-50 text-emerald-900",
+            error: "bg-red-50 text-red-800"
+        };
+
+        // inner shapes of simple outline icons (fixed content, not user data)
+        const iconShapes = {
+            sun: `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`,
+            cloud: `<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>`,
+            fog: `<line x1="3" y1="8" x2="21" y2="8"></line><line x1="5" y1="12" x2="19" y2="12"></line><line x1="3" y1="16" x2="21" y2="16"></line>`,
+            drizzle: `<line x1="8" y1="19" x2="8" y2="21"></line><line x1="8" y1="13" x2="8" y2="15"></line><line x1="16" y1="19" x2="16" y2="21"></line><line x1="16" y1="13" x2="16" y2="15"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="12" y1="15" x2="12" y2="17"></line><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path>`,
+            rain: `<line x1="16" y1="13" x2="16" y2="21"></line><line x1="8" y1="13" x2="8" y2="21"></line><line x1="12" y1="15" x2="12" y2="23"></line><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path>`,
+            snow: `<path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"></path><line x1="8" y1="16" x2="8.01" y2="16"></line><line x1="8" y1="20" x2="8.01" y2="20"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="12" y1="22" x2="12.01" y2="22"></line><line x1="16" y1="16" x2="16.01" y2="16"></line><line x1="16" y1="20" x2="16.01" y2="20"></line>`,
+            storm: `<path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"></path><polyline points="13 11 9 17 15 17 11 23"></polyline>`
+        };
+
+        // WMO weather codes used by Open-Meteo
+        const weatherCodes = {
+            0: { label: "Clear sky", icon: "sun" },
+            1: { label: "Mainly clear", icon: "sun" },
+            2: { label: "Partly cloudy", icon: "cloud" },
+            3: { label: "Overcast", icon: "cloud" },
+            45: { label: "Fog", icon: "fog" },
+            48: { label: "Rime fog", icon: "fog" },
+            51: { label: "Light drizzle", icon: "drizzle" },
+            53: { label: "Moderate drizzle", icon: "drizzle" },
+            55: { label: "Dense drizzle", icon: "drizzle" },
+            56: { label: "Light freezing drizzle", icon: "drizzle" },
+            57: { label: "Dense freezing drizzle", icon: "drizzle" },
+            61: { label: "Slight rain", icon: "rain" },
+            63: { label: "Moderate rain", icon: "rain" },
+            65: { label: "Heavy rain", icon: "rain" },
+            66: { label: "Light freezing rain", icon: "rain" },
+            67: { label: "Heavy freezing rain", icon: "rain" },
+            71: { label: "Slight snowfall", icon: "snow" },
+            73: { label: "Moderate snowfall", icon: "snow" },
+            75: { label: "Heavy snowfall", icon: "snow" },
+            77: { label: "Snow grains", icon: "snow" },
+            80: { label: "Slight rain showers", icon: "rain" },
+            81: { label: "Moderate rain showers", icon: "rain" },
+            82: { label: "Violent rain showers", icon: "rain" },
+            85: { label: "Slight snow showers", icon: "snow" },
+            86: { label: "Heavy snow showers", icon: "snow" },
+            95: { label: "Thunderstorm", icon: "storm" },
+            96: { label: "Thunderstorm with slight hail", icon: "storm" },
+            97: { label: "Heavy thunderstorm", icon: "storm" },
+            99: { label: "Thunderstorm with heavy hail", icon: "storm" }
+        };
+
+        let foundCities = [];
+        let selectedCity = null;
+        let forecastDays = [];
+        let currentFilter = "all";
+        let savedCities = [];
+        let isLoadingWeather = false;
+
+
+        // 3. HELPER FUNCTIONS
+
+        function setStatus(message, type = "info") {
+
+            statusMessage.textContent = message;
+            statusMessage.className = "mt-4 rounded-lg px-4 py-3 text-sm " + statusStyles[type];
+        }
+
+        function getWeatherInfo(code) {
+            return weatherCodes[code] ?? { label: "Unknown", icon: "cloud" };
+        }
+
+        function createIcon(name) {
+
+            return `<svg viewBox="0 0 24 24" class="h-full w-full" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconShapes[name]}</svg>`;
+        }
+
+        function getCityLabel(city) {
+            return [city.name, city.admin1, city.country].filter(Boolean).join(", ");
+        }
+
+        // keep only the fields the app needs (also what is saved in localStorage)
+        function trimCity(city) {
+
+            return {
+                id: city.id,
+                name: city.name,
+                admin1: city.admin1 ?? "",
+                country: city.country ?? "",
+                latitude: city.latitude,
+                longitude: city.longitude
+            };
+        }
+
+        function formatDay(dateText, index) {
+
+            if (index === 0) {
+                return "Today";
+            }
+
+            const date = new Date(dateText + "T00:00:00");
+
+            return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        }
+
+
+        // 4. LOCAL STORAGE (SAVED CITIES)
+
+        function readSavedCities() {
+
+            try {
+
+                const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
+
+                // ignore data that is not a list of cities
+                return Array.isArray(stored)
+                    ? stored.filter((city) => city && city.id && city.name)
+                    : [];
+
+            } catch {
+                return [];
+            }
+        }
+
+        function writeSavedCities() {
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedCities));
+            } catch {
+                setStatus("Could not save cities in this browser.", "error");
+            }
+        }
+
+
+        // 5. ASYNC FUNCTION: SEARCH FOR A CITY (GEOCODING API)
+
+        async function searchCities(name) {
+
+            searchButton.disabled = true;
+            searchResults.replaceChildren();
+            setStatus(`Searching for "${name}"...`);
+
+            try {
+
+                const url = `${GEOCODING_URL}?name=${encodeURIComponent(name)}&count=${MAX_SEARCH_RESULTS}&language=en&format=json`;
+
+                const response = await fetch(url);
+
+                // fetch only rejects on network failure, so check response.ok too
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // when nothing matches, the API sends no "results" field
+                foundCities = data.results ?? [];
+
+                if (foundCities.length === 0) {
+                    setStatus(`No city found for "${name}". Check the spelling and try again.`);
+                    return;
+                }
+
+                renderSearchResults();
+                setStatus(`${foundCities.length} match(es) found. Choose one to see its weather.`, "success");
+
+            } catch (error) {
+
+                foundCities = [];
+                setStatus(`Could not search (${error.message}). Check your internet connection and try again.`, "error");
+
+            } finally {
+
+                // runs after success or failure, so the button never stays disabled
+                searchButton.disabled = false;
+            }
+        }
+
+
+        // 6. ASYNC FUNCTION: LOAD WEATHER (FORECAST API)
+
+        async function loadWeather(city) {
+
+            if (isLoadingWeather) {
+                return;
+            }
+
+            isLoadingWeather = true;
+            setStatus(`Loading weather for ${city.name}...`);
+
+            try {
+
+                const url = `${FORECAST_URL}?latitude=${city.latitude}&longitude=${city.longitude}`
+                    + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"
+                    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+                    + "&timezone=auto&forecast_days=5";
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.current || !data.daily) {
+                    throw new Error("unexpected data from the server");
+                }
+
+                selectedCity = city;
+
+                // turn the API's parallel lists into one object per day
+                forecastDays = data.daily.time.map((date, index) => ({
+                    date: date,
+                    code: data.daily.weather_code[index],
+                    max: data.daily.temperature_2m_max[index],
+                    min: data.daily.temperature_2m_min[index],
+                    rain: data.daily.precipitation_probability_max[index] ?? 0
+                }));
+
+                currentFilter = "all";
+
+                renderCurrent(data.current);
+                updateFilterButtons();
+                renderForecast();
+                searchResults.replaceChildren();
+                setStatus(`Showing weather for ${getCityLabel(city)}.`, "success");
+
+            } catch (error) {
+
+                setStatus(`Could not load weather (${error.message}). Check your internet connection and try again.`, "error");
+
+            } finally {
+
+                isLoadingWeather = false;
+            }
+        }
+
+
+        // 7. RENDER FUNCTIONS (BUILD THE PAGE FROM THE DATA)
+
+        function renderSearchResults() {
+
+            searchResults.replaceChildren();
+
+            foundCities.forEach((city, index) => {
+
+                const item = document.createElement("li");
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.dataset.index = index;
+                button.textContent = getCityLabel(city);
+                button.className =
+                    "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-cyan-600 hover:bg-cyan-50 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cyan-500";
+
+                item.appendChild(button);
+                searchResults.appendChild(item);
+            });
+        }
+
+        function renderCurrent(current) {
+
+            const info = getWeatherInfo(current.weather_code);
+
+            currentEmpty.classList.add("hidden");
+            currentContent.classList.remove("hidden");
+
+            currentCity.textContent = selectedCity.name;
+            currentRegion.textContent = [selectedCity.admin1, selectedCity.country].filter(Boolean).join(", ");
+            currentIcon.innerHTML = createIcon(info.icon);
+            currentTemp.textContent = `${Math.round(current.temperature_2m)}°C`;
+            currentCondition.textContent = info.label;
+            currentFeels.textContent = `${Math.round(current.apparent_temperature)}°C`;
+            currentHumidity.textContent = `${current.relative_humidity_2m}%`;
+            currentWind.textContent = `${Math.round(current.wind_speed_10m)} km/h`;
+
+            updateSaveButton();
+        }
+
+        function matchesFilter(day) {
+
+            if (currentFilter === "rain") {
+                return day.rain >= RAIN_CHANCE_LIMIT;
+            }
+
+            if (currentFilter === "dry") {
+                return day.rain < RAIN_CHANCE_LIMIT;
+            }
+
+            return true;
+        }
+
+        function renderForecast() {
+
+            // filter returns a new array, so forecastDays stays complete
+            const visibleDays = forecastDays.filter(matchesFilter);
+
+            forecastList.replaceChildren();
+
+            if (visibleDays.length === 0) {
+
+                forecastEmpty.textContent = forecastDays.length === 0
+                    ? "The forecast will appear here after you pick a city."
+                    : "No days match this filter.";
+                forecastEmpty.classList.remove("hidden");
+                return;
+            }
+
+            forecastEmpty.classList.add("hidden");
+
+            visibleDays.forEach((day) => {
+
+                const info = getWeatherInfo(day.code);
+                const isRainy = day.rain >= RAIN_CHANCE_LIMIT;
+
+                const row = document.createElement("li");
+                row.className = "grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 py-3 sm:grid-cols-[7rem_1fr_auto]";
+
+                const dayName = document.createElement("span");
+                dayName.className = "font-bold text-slate-900";
+                dayName.textContent = formatDay(day.date, forecastDays.indexOf(day));
+
+                const condition = document.createElement("div");
+                condition.className = "flex items-center gap-3";
+
+                const icon = document.createElement("span");
+                icon.className = "h-7 w-7 shrink-0 text-cyan-700";
+                icon.innerHTML = createIcon(info.icon);
+
+                const text = document.createElement("div");
+
+                const label = document.createElement("p");
+                label.className = "text-sm font-semibold text-slate-800";
+                label.textContent = info.label;
+
+                const rain = document.createElement("p");
+                rain.className = isRainy ? "text-xs font-semibold text-sky-700" : "text-xs text-slate-600";
+                rain.textContent = `Rain chance ${day.rain}%`;
+
+                text.appendChild(label);
+                text.appendChild(rain);
+                condition.appendChild(icon);
+                condition.appendChild(text);
+
+                const temps = document.createElement("p");
+                temps.className = "text-right text-sm";
+
+                const high = document.createElement("span");
+                high.className = "font-bold text-slate-900";
+                high.textContent = `${Math.round(day.max)}°`;
+
+                const low = document.createElement("span");
+                low.className = "text-slate-600";
+                low.textContent = ` / ${Math.round(day.min)}°`;
+
+                temps.appendChild(high);
+                temps.appendChild(low);
+
+                row.appendChild(dayName);
+                row.appendChild(condition);
+                row.appendChild(temps);
+                forecastList.appendChild(row);
+            });
+        }
+
+        function updateFilterButtons() {
+
+            filterButtons.forEach((button) => {
+
+                const isActive = button.dataset.filter === currentFilter;
+
+                button.setAttribute("aria-pressed", isActive);
+                button.classList.toggle("bg-cyan-700", isActive);
+                button.classList.toggle("text-white", isActive);
+                button.classList.toggle("bg-slate-100", !isActive);
+                button.classList.toggle("text-slate-700", !isActive);
+                button.classList.toggle("hover:bg-slate-200", !isActive);
+            });
+        }
+
+        function updateSaveButton() {
+
+            if (!selectedCity) {
+                return;
+            }
+
+            const isSaved = savedCities.some((city) => city.id === selectedCity.id);
+
+            saveButton.textContent = isSaved ? "Saved - remove" : "Save city";
+            saveButton.setAttribute("aria-pressed", isSaved);
+        }
+
+        function renderSavedCities() {
+
+            savedList.replaceChildren();
+            savedEmpty.classList.toggle("hidden", savedCities.length > 0);
+
+            savedCities.forEach((city) => {
+
+                const item = document.createElement("li");
+                item.className = "flex items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50";
+
+                const openButton = document.createElement("button");
+                openButton.type = "button";
+                openButton.dataset.action = "open";
+                openButton.dataset.id = city.id;
+                openButton.textContent = city.name;
+                openButton.title = getCityLabel(city);
+                openButton.className =
+                    "px-3 py-1.5 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:bg-cyan-50 focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-cyan-500";
+
+                const removeButton = document.createElement("button");
+                removeButton.type = "button";
+                removeButton.dataset.action = "remove";
+                removeButton.dataset.id = city.id;
+                removeButton.textContent = "×";
+                removeButton.setAttribute("aria-label", `Remove ${city.name} from saved cities`);
+                removeButton.className =
+                    "border-l border-slate-200 px-2.5 py-1.5 text-sm font-bold text-slate-600 transition-colors duration-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-cyan-500";
+
+                item.appendChild(openButton);
+                item.appendChild(removeButton);
+                savedList.appendChild(item);
+            });
+        }
+
+
+        // 8. EVENT: SEARCH FORM
+
+        searchForm.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const name = cityInput.value.trim();
+
+            if (name === "") {
+                setStatus("Please type a city name first.", "error");
+                return;
+            }
+
+            if (name.length < 2) {
+                setStatus("Please type at least 2 letters.", "error");
+                return;
+            }
+
+            searchCities(name);
+        });
+
+
+        // 9. EVENT: CHOOSE A CITY FROM THE SEARCH RESULTS
+
+        searchResults.addEventListener("click", function (event) {
+
+            const button = event.target.closest("button");
+
+            if (!button) {
+                return;
+            }
+
+            const city = foundCities[Number(button.dataset.index)];
+
+            if (city) {
+                loadWeather(trimCity(city));
+            }
+        });
+
+
+        // 10. EVENT: SAVE OR REMOVE THE CURRENT CITY
+
+        saveButton.addEventListener("click", function () {
+
+            if (!selectedCity) {
+                return;
+            }
+
+            const isSaved = savedCities.some((city) => city.id === selectedCity.id);
+
+            if (isSaved) {
+                savedCities = savedCities.filter((city) => city.id !== selectedCity.id);
+            } else {
+                savedCities.push(selectedCity);
+            }
+
+            renderSavedCities();
+            updateSaveButton();
+            writeSavedCities();
+        });
+
+
+        // 11. EVENT: OPEN OR REMOVE A SAVED CITY
+
+        savedList.addEventListener("click", function (event) {
+
+            const button = event.target.closest("button");
+
+            if (!button) {
+                return;
+            }
+
+            const id = Number(button.dataset.id);
+
+            if (button.dataset.action === "open") {
+
+                const city = savedCities.find((city) => city.id === id);
+
+                if (city) {
+                    loadWeather(city);
+                }
+            }
+
+            if (button.dataset.action === "remove") {
+
+                savedCities = savedCities.filter((city) => city.id !== id);
+
+                renderSavedCities();
+                updateSaveButton();
+                writeSavedCities();
+            }
+        });
+
+
+        // 12. EVENT: FORECAST FILTER BUTTONS
+
+        filterBar.addEventListener("click", function (event) {
+
+            const button = event.target.closest(".filter-button");
+
+            if (!button) {
+                return;
+            }
+
+            currentFilter = button.dataset.filter;
+
+            updateFilterButtons();
+            renderForecast();
+        });
+
+
+        // 13. FIRST RENDER
+
+        savedCities = readSavedCities();
+
+        renderSavedCities();
+
+    </script>
+
+</body>
+
+</html>
